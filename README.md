@@ -61,3 +61,49 @@ Then open `http://localhost:8000` (redirects to `http://localhost:8000/landing/`
 - Sign-in page: `http://localhost:8000/login/`
 - App placeholder: `http://localhost:8000/app/`
 
+---
+
+## Python Environment Setup
+
+Create and activate a virtual environment, then install dependencies from `requirements.txt`:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+---
+
+## Phase 3A: Data Loading, Inspection & Preprocessing (Completed)
+
+Built the Python data ingestion and preprocessing foundation (`src/`), exploration notebook (`notebooks/01_explore.ipynb`), and unit tests (`tests/test_preprocessing.py`):
+
+- **Dataset (`CTU-UHB Intrapartum Cardiotocography Database`, PhysioNet `ctu-uhb-ctgdb/1.0.0`):**
+  - **Channels:** `FHR` (bpm) and `UC` (`nd` — non-dimensional relative uterine contraction units).
+  - **Sampling Rate:** `4.0` Hz (up to 90 minutes before delivery).
+  - **Documented `.hea` Outcome & Clinical Fields:** `#pH`, `#BDecf`, `#pCO2`, `#BE`, `#Apgar1`, `#Apgar5`, fetus/neonate descriptors (`Gest. weeks`, `Weight(g)`, `Sex`), maternal risk factors, delivery descriptors, and `#dbID`. Note: neonatology outcome fields (`NICU days`, `Seizures`, `HIE`, `Intubation`, `Main diag.`, `Other diag.`) are marked `!NotReadyYet!` in the official headers, and no per-event deceleration labels exist in `.hea` files.
+- **Modules:**
+  - `src/config.py`: Centralized paths and documented thresholds (`FHR_MIN_BPM = 50.0`, `FHR_MAX_BPM = 210.0`, `MAX_SHORT_GAP_SECONDS = 15.0`, `POOR_QUALITY_RECORDING_THRESHOLD_PCT = 20.0`).
+  - `src/download_data.py`: Downloads a configurable subset (default 20 records) into `data/raw/`.
+  - `src/data_loader.py`: `load_recording()` returns `(df, metadata)` with `time_sec`, `fhr`, `uc`; `load_outcome_table()` parses `.hea` clinical fields.
+  - `src/preprocessing.py`: Marks invalid FHR values (`<= 0`, `< 50`, `> 210`, `NaN`), linearly interpolates only bounded short gaps (`<= 15 s`), flags long/edge gaps as `is_poor_quality`, and computes recording quality percentages.
+- **Inspection & Tests:**
+  - `notebooks/01_explore.ipynb` inspects outcomes, summarizes signal quality, and plots 3 recordings before and after preprocessing.
+  - `tests/test_preprocessing.py` tests invalid value detection, short-gap interpolation, long-gap flagging, edge gaps, and sampling-rate validation.
+  - `.gitignore` excludes `data/raw/*`, `data/processed/*`, `data/real_test/*`, `.dat`, and `.hea` files so raw/patient data is never committed.
+
+### How to Run Phase 3A
+
+```powershell
+# 1. Download a 20-recording subset into data/raw/
+.venv\Scripts\python -m src.download_data --limit 20
+
+# 2. Run preprocessing unit tests
+.venv\Scripts\pytest -v
+
+# 3. Open the exploration notebook to inspect 3 recordings before/after
+.venv\Scripts\jupyter notebook notebooks/01_explore.ipynb
+```
+
+
