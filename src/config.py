@@ -42,3 +42,53 @@ MAX_SHORT_GAP_SECONDS = 15.0
 # samples remain invalid / un-interpolated (or marked invalid originally),
 # the recording receives a poor-quality warning flag.
 POOR_QUALITY_RECORDING_THRESHOLD_PCT = 20.0
+
+# ---------------------------------------------------------------------------
+# Feature Extraction Settings (Phase 3B)
+# ---------------------------------------------------------------------------
+FEATURES_OUTPUT_PATH = PROCESSED_DATA_DIR / "features.csv"
+EVENTS_OUTPUT_PATH = PROCESSED_DATA_DIR / "events.csv"
+
+# Analysis window measured backward from the end of the recording (in minutes).
+# Default 60.0 minutes (last hour before recording end / delivery).
+# Set to None to analyze the entire available recording.
+ANALYSIS_WINDOW_MINUTES: float | None = 60.0
+
+# Baseline estimation (adapted from Mantel et al., 1990 & FIGO 2015).
+# Iterative trimming excludes samples deviating by more than +-15 bpm from
+# the running baseline anchor so accelerations/decelerations do not skew it.
+BASELINE_TRIM_BAND_BPM = 15.0
+BASELINE_TRIM_ITERATIONS = 3
+BASELINE_SMOOTH_WINDOW_MIN = 10.0
+
+# Partially invalid window rule: a window is included in STV, LTV, or
+# window-based variability only if at least 80% of its samples are valid
+# (non-NaN and outside excluded events).
+MIN_VALID_WINDOW_FRACTION = 0.80
+VARIABILITY_EXCLUDE_EVENTS = True
+
+# Short-term variability (Dawes-Redman 60s window = 16 epochs of 3.75 s).
+STV_WINDOW_SEC = 60.0
+STV_EPOCH_COUNT = 16
+
+# Long-term variability (FIGO / SisPorto 1-minute peak-to-peak bandwidth in bpm).
+LTV_WINDOW_SEC = 60.0
+
+# Window-based variability (sliding 30s window, 15s step).
+VAR_SLIDING_WINDOW_SEC = 30.0
+VAR_SLIDING_STEP_SEC = 15.0
+
+# Event detection thresholds (FIGO 2015).
+# Entry threshold defines where an excursion leaves/returns to baseline.
+EVENT_ENTRY_THRESHOLD_BPM = 5.0
+ACCEL_MIN_AMPLITUDE_BPM = 15.0
+ACCEL_MIN_DURATION_SEC = 15.0
+ACCEL_MAX_DURATION_SEC = 600.0
+
+# Deceleration depth threshold: default 15.0 bpm (FIGO/ACOG/NICHD standard).
+# A 10.0 bpm sensitivity option is provided because 15 bpm can miss shallow
+# late decelerations when baseline variability is reduced.
+DECEL_MIN_DEPTH_BPM = 15.0
+DECEL_SENSITIVITY_DEPTH_BPM = 10.0
+DECEL_MIN_DURATION_SEC = 15.0
+DECEL_MAX_DURATION_SEC = 600.0

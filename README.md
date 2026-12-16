@@ -106,4 +106,38 @@ Built the Python data ingestion and preprocessing foundation (`src/`), explorati
 .venv\Scripts\jupyter notebook notebooks/01_explore.ipynb
 ```
 
+---
+
+## Phase 3B: Interpretable Feature Extraction (Completed)
+
+Implemented the approved feature extraction protocol (`docs/feature_definitions.md`) in `src/features.py` with all thresholds configurable in `src/config.py`:
+
+- **Configurable Analysis Window:** Default `ANALYSIS_WINDOW_MINUTES = 60.0` (last 60 minutes from signal end), plus `valid_minutes` and `Sig2Birth` from `.hea` headers.
+- **Baseline FHR (`baseline_fhr_bpm`):** Iterative trimmed baseline (`±15 bpm`, 3 passes) excluding accelerations/decelerations, plus a 10-minute rolling median track for local event detection.
+- **Variability Decomposition (3 separate measures, requiring `>= 80%` valid non-event samples per window):**
+  - `stv_ms`: Dawes–Redman 3.75 s epoch differences (`ms`).
+  - `ltv_figo_1min_bpm`: FIGO / SisPorto 1-minute peak-to-peak bandwidth (`bpm`, distinct from Dawes–Redman LTV in `ms`).
+  - `window_var_mean_bpm`, `window_var_std_bpm`: 30 s sliding-window standard deviation (`15 s` step).
+- **Event Detection (Detection Only — No Early/Late/Variable Labels Yet):**
+  - Accelerations (`n_accelerations`, `accel_per_hour`) and decelerations (`n_decelerations`, `decel_per_hour`) saved per event to `data/processed/events.csv`.
+  - Deceleration depth threshold defaults to `15.0 bpm` with a `10.0 bpm` sensitivity option (`DECEL_SENSITIVITY_DEPTH_BPM`).
+- **Outputs, Tests & Inspection:**
+  - Feature matrix saved to `data/processed/features.csv` (ignored by `.gitignore`).
+  - Synthetic-signal unit tests in `tests/test_features.py`.
+  - Visual verification notebook in `notebooks/02_features.ipynb` plotting detected accelerations and decelerations on 3 recordings.
+
+### How to Run Phase 3B
+
+```powershell
+# 1. Extract features and events to data/processed/
+.venv\Scripts\python -m src.features
+
+# 2. Run all unit tests (preprocessing + feature extraction)
+.venv\Scripts\pytest -v
+
+# 3. Inspect detected accelerations & decelerations visually
+.venv\Scripts\jupyter notebook notebooks/02_features.ipynb
+```
+
+
 
