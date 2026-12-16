@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Research Workspace — CTG Through AI</title>
+  <meta name="description" content="Placeholder workspace for CTG Through AI educational research prototype." />
+
+  <script>
+    // Guard early to prevent content flash if no active session exists.
+    (function checkSessionEarly() {
+      const mode = sessionStorage.getItem("ctg_session_mode");
+      if (mode !== "demo" && mode !== "guest") {
+        window.location.replace("/login/");
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <a href="/landing/" class="brand" aria-label="CTG Through AI Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 15H9L11.5 9L14.5 20L17.5 12L19.5 15H23" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">CTG Through AI</span>
+      </a>
+
+      <div class="header-right">
+        <span class="mode-badge" id="mode-badge">Mode: ...</span>
+        <button type="button" id="signout-btn" class="btn btn-outline">Sign out</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <div class="container app-container">
+      <div class="disclaimer-bar" role="note">
+        <strong>Educational prototype, not for real medical use.</strong>
+        <span>This tool never diagnoses or gives treatment advice.</span>
+      </div>
+
+      <section class="welcome-card">
+        <span class="kicker">Workspace Placeholder</span>
+        <h1 id="welcome-heading">Welcome to CTG Through AI</h1>
+        <p class="welcome-subtitle" id="mode-summary">
+          Active session mode: <strong id="mode-label">...</strong>
+        </p>
+
+        <div class="notice-box">
+          <h2>Dashboard coming in Phase 5</h2>
+          <p>
+            You are signed in and ready. Upcoming phases will build the ML pipeline (Phase 3),
+            FastAPI backend endpoints (Phase 4), and the interactive Plotly + SHAP dashboard (Phase 5).
+          </p>
+        </div>
+
+        <div class="roadmap-preview">
+          <div class="roadmap-item">
+            <span class="roadmap-tag">Phase 3</span>
+            <span>CTU-UHB preprocessing, deceleration rules, patient-split ML &amp; SHAP</span>
+          </div>
+          <div class="roadmap-item">
+            <span class="roadmap-tag">Phase 4</span>
+            <span>FastAPI backend API &amp; secure authentication</span>
+          </div>
+          <div class="roadmap-item">
+            <span class="roadmap-tag">Phase 5</span>
+            <span>Interactive signal viewer, variability breakdown &amp; reports</span>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <div class="container footer-inner">
+      <span>CTG Through AI &mdash; Educational Research Prototype</span>
+      <span>Educational prototype, not for real medical use.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

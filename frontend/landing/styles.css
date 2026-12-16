@@ -962,45 +962,6 @@ a {
   margin: 0;
 }
 
-/* ---------- Phase 1 Modal ---------- */
-.modal-backdrop[hidden] {
-  display: none;
-}
-
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 200;
-  background-color: rgba(3, 28, 30, 0.72);
-  backdrop-filter: blur(4px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 1rem;
-}
-
-.modal-card {
-  position: relative;
-  width: min(460px, 100%);
-  background-color: var(--white);
-  color: var(--slate-800);
-  border-radius: var(--radius-lg);
-  padding: 2rem;
-  box-shadow: var(--shadow-lg);
-}
-
-.modal-close {
-  position: absolute;
-  top: 0.9rem;
-  right: 1rem;
-  background: transparent;
-  border: none;
-  font-size: 1.6rem;
-  line-height: 1;
-  color: var(--slate-600);
-  cursor: pointer;
-}
-
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
   .problem-grid,

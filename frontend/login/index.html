@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — CTG Through AI</title>
+  <meta name="description" content="Demo sign-in and guest access for the CTG Through AI educational research prototype." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="login-header">
+    <div class="container header-inner">
+      <a href="/landing/" class="brand" aria-label="Back to CTG Through AI landing page">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 15H9L11.5 9L14.5 20L17.5 12L19.5 15H23" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">CTG Through AI</span>
+      </a>
+
+      <a href="/landing/" class="back-link">&larr; Back to overview</a>
+    </div>
+  </header>
+
+  <main class="login-main">
+    <div class="login-bg-grid" aria-hidden="true"></div>
+
+    <div class="container login-layout">
+      <!-- Left Column: Prototype Context & Disclaimer -->
+      <section class="login-info" aria-label="Prototype information">
+        <span class="kicker">Phase 2 &bull; Demo Access</span>
+        <h1>Explore Transparent CTG Analysis</h1>
+        <p class="info-lead">
+          Sign in with the browser-based demo account or continue as a guest to enter the
+          research workspace.
+        </p>
+
+        <div class="demo-hint-box">
+          <div class="hint-title">Demo Credentials (Browser-Only)</div>
+          <div class="hint-row">
+            <span>Email:</span>
+            <code>demo@ctg.edu</code>
+          </div>
+          <div class="hint-row">
+            <span>Password:</span>
+            <code>demo1234</code>
+          </div>
+          <button type="button" class="btn-link" id="fill-demo-btn">Fill demo credentials</button>
+        </div>
+
+        <div class="disclaimer-banner" role="note">
+          <strong>Educational prototype, not for real medical use.</strong>
+          <span>Never enter real patient data or real personal credentials.</span>
+        </div>
+      </section>
+
+      <!-- Right Column: Sign-in Card -->
+      <section class="login-card" aria-labelledby="signin-heading">
+        <div class="card-head">
+          <h2 id="signin-heading">Sign in</h2>
+          <p class="safety-note">Demo login only. Do not use a real password.</p>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="email">Email address</label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="demo@ctg.edu"
+              autocomplete="off"
+              required
+            />
+            <span class="field-error" id="email-error" role="alert"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="Enter demo password"
+              autocomplete="off"
+              required
+            />
+            <span class="field-error" id="password-error" role="alert"></span>
+          </div>
+
+          <div class="form-alert" id="form-alert" role="alert" hidden></div>
+
+          <button type="submit" class="btn btn-primary btn-full">Sign in with demo account</button>
+        </form>
+
+        <div class="divider"><span>or</span></div>
+
+        <button type="button" id="guest-btn" class="btn btn-guest btn-full">
+          Continue as guest
+        </button>
+
+        <p class="session-note">
+          Session mode is kept in <code>sessionStorage</code> for this browser tab only.
+          No personal data or passwords are stored or transmitted.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <footer class="login-footer">
+    <div class="container footer-inner">
+      <span>CTG Through AI &mdash; Educational Research Prototype</span>
+      <span>Educational prototype, not for real medical use.</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -8,7 +8,6 @@
 
 document.addEventListener("DOMContentLoaded", () => {
   initMobileMenu();
-  initSignInPreviewModal();
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gsapAvailable = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
@@ -222,37 +221,3 @@ function initMobileMenu() {
   });
 }
 
-/**
- * Shows an informational modal for Sign-in buttons during Phase 1.
- * In Phase 2, these triggers will navigate directly to ../login/index.html.
- */
-function initSignInPreviewModal() {
-  const modal = document.getElementById("phase-modal");
-  const closeBtn = document.getElementById("modal-close-btn");
-  const okBtn = document.getElementById("modal-ok-btn");
-  const triggers = document.querySelectorAll(".js-signin-trigger");
-  if (!modal) return;
-
-  const openModal = (event) => {
-    event.preventDefault();
-    modal.hidden = false;
-    modal.setAttribute("aria-hidden", "false");
-  };
-
-  const closeModal = () => {
-    modal.hidden = true;
-    modal.setAttribute("aria-hidden", "true");
-  };
-
-  triggers.forEach((el) => el.addEventListener("click", openModal));
-  if (closeBtn) closeBtn.addEventListener("click", closeModal);
-  if (okBtn) okBtn.addEventListener("click", closeModal);
-
-  modal.addEventListener("click", (event) => {
-    if (event.target === modal) closeModal();
-  });
-
-  document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !modal.hidden) closeModal();
-  });
-}
