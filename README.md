@@ -113,7 +113,7 @@ Built the Python data ingestion and preprocessing foundation (`src/`), explorati
 Implemented the approved feature extraction protocol (`docs/feature_definitions.md`) in `src/features.py` with all thresholds configurable in `src/config.py`:
 
 - **Configurable Analysis Window:** Default `ANALYSIS_WINDOW_MINUTES = 60.0` (last 60 minutes from signal end), plus `valid_minutes` and `Sig2Birth` from `.hea` headers.
-- **Baseline FHR (`baseline_fhr_bpm`):** Iterative trimmed baseline (`±15 bpm`, 3 passes) excluding accelerations/decelerations, plus a 10-minute rolling median track for local event detection.
+- **Baseline FHR (`baseline_fhr_bpm`, `baseline_flag`):** Two-pass iterative trimmed baseline (`±15 bpm`, 3 passes) with a `10.0`-minute rolling median track (`15.0 min` sensitivity option). Pass 2 masks preliminary events plus a `10.0 s` margin (`BASELINE_EVENT_MASK_MARGIN_SEC`), anchors its `±15 bpm` trim to Pass 1's baseline, keeps Pass 1 if `> 50%` of valid samples are masked (`heavily_masked`) or if Pass 2 shifts by `> 15.0 bpm` (`pass2_shift_limited`), otherwise uses Pass 2 (`ok`).
 - **Variability Decomposition (3 separate measures, requiring `>= 80%` valid non-event samples per window):**
   - `stv_ms`: Dawes–Redman 3.75 s epoch differences (`ms`).
   - `ltv_figo_1min_bpm`: FIGO / SisPorto 1-minute peak-to-peak bandwidth (`bpm`, distinct from Dawes–Redman LTV in `ms`).
@@ -121,6 +121,7 @@ Implemented the approved feature extraction protocol (`docs/feature_definitions.
 - **Event Detection (Detection Only — No Early/Late/Variable Labels Yet):**
   - Accelerations (`n_accelerations`, `accel_per_hour`) and decelerations (`n_decelerations`, `decel_per_hour`) saved per event to `data/processed/events.csv`.
   - Deceleration depth threshold defaults to `15.0 bpm` with a `10.0 bpm` sensitivity option (`DECEL_SENSITIVITY_DEPTH_BPM`).
+  - **Safeguards:** Merges same-type excursions separated by `<= 5.0 s` (`10.0 s` sensitivity option) only when no poor-quality gap lies between them and FHR does not cross past `local_baseline` beyond `EVENT_MERGE_CROSS_TOLERANCE_BPM` (`0.0 bpm` default; `2.0–3.0 bpm` sensitivity option). Resolves any remaining accel/decel overlap by keeping the larger-amplitude event. Rejects events with `interpolated_fraction >= 0.50`, excludes events trapped between poor-quality gaps on both sides within `2.0 s`, and flags one-sided gap-adjacent events with `touches_poor_quality_gap = True`.
 - **Outputs, Tests & Inspection:**
   - Feature matrix saved to `data/processed/features.csv` (ignored by `.gitignore`).
   - Synthetic-signal unit tests in `tests/test_features.py`.

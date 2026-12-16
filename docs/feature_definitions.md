@@ -22,8 +22,8 @@ This protocol defines every feature implemented in `src/features.py`. All thresh
 ## 1. Baseline FHR (`baseline_fhr_bpm`)
 
 - **Units:** Beats per minute (`bpm`).
-- **Window Length:** Full analysis window (default last `60` minutes) for the scalar baseline, plus a `10.0`-minute (`BASELINE_SMOOTH_WINDOW_MIN`) rolling median track for local baseline during event detection.
-- **Method & Exclusion of Accelerations/Decelerations:**
+- **Window Length:** Full analysis window (default last `60` minutes) for the scalar baseline, plus a `10.0`-minute (`BASELINE_SMOOTH_WINDOW_MIN`; `15.0` minutes documented as a sensitivity option only) rolling median track for local baseline during event detection.
+- **Two-Pass Method & Exclusion of Accelerations/Decelerations:**
   Adapted from Mantel et al. (1990) and FIGO (2015):
   1. Collect finite samples $S_0 = \{t : \text{FHR}_{\text{clean}}(t) \text{ is finite}\}$.
   2. Initialize $B_0 = \text{median}(\text{FHR}_{\text{clean}}[S_0])$.
@@ -31,8 +31,12 @@ This protocol defines every feature implemented in `src/features.py`. All thresh
      - Exclude excursions (accelerations/decelerations) beyond $\pm \Delta_{\text{trim}}$ (`BASELINE_TRIM_BAND_BPM = 15.0 bpm`):
        $$S_k = \left\{ t \in S_0 : \left|\text{FHR}_{\text{clean}}(t) - B_{k-1}\right| \le \Delta_{\text{trim}} \right\}$$
      - Update $B_k = \text{mean}(\text{FHR}_{\text{clean}}[S_k])$ (falling back to $B_{k-1}$ if $S_k$ is empty).
-  4. **Scalar Feature:** $\text{baseline\_fhr\_bpm} = B_K$.
-  5. **Local Baseline Curve (`baseline_series`):** Take $\text{FHR}_{\text{clean}}$ restricted to stable samples $S_K$, linearly interpolate across excluded acceleration/deceleration intervals (without crossing long `NaN` poor-quality gaps), and apply a centered `10`-minute rolling median.
+  4. **Pass 1 Local Baseline & Preliminary Events:** Compute a centered `10`-minute rolling median over $S_K$, then run preliminary event detection.
+  5. **Pass 2 Event-Masked Baseline (`baseline_fhr_bpm` & `baseline_series` + `baseline_flag`):** Mask all preliminary accelerations/decelerations plus a configurable margin (`BASELINE_EVENT_MASK_MARGIN_SEC = 10.0 s` on both sides).
+     - If more than `BASELINE_MAX_MASKED_FRACTION` (`0.50` = `50%`) of valid samples are masked, keep Pass 1's baseline and events, log a warning, and set `baseline_flag = "heavily_masked"`.
+     - Otherwise, anchor the Pass 2 $\pm 15\text{ bpm}$ iterative trim to **Pass 1's baseline** (instead of `median(unmasked)`), recompute the scalar baseline and centered `10`-minute rolling median over unmasked stable samples (falling back to the last valid / global baseline and logging if a `10`-min window has `< BASELINE_WINDOW_MIN_VALID_FRAC = 10%` valid samples).
+     - If `|baseline_2 - baseline_1| > BASELINE_MAX_PASS_SHIFT_BPM` (`15.0 bpm`), keep Pass 1's baseline and events, log a warning, and set `baseline_flag = "pass2_shift_limited"`.
+     - Otherwise, re-detect events against the Pass 2 local baseline and set `baseline_flag = "ok"`.
 
 ---
 
@@ -83,12 +87,17 @@ Three separate variability measures are computed on valid segments outside detec
   - Excursion **above** $B_{\text{local}}(t)$ exceeding `EVENT_ENTRY_THRESHOLD_BPM = 5.0 bpm` to mark start/end boundaries, with peak excursion $\ge$ `ACCEL_MIN_AMPLITUDE_BPM = 15.0 bpm`.
   - Duration `ACCEL_MIN_DURATION_SEC = 15.0 s` $\le d <$ `ACCEL_MAX_DURATION_SEC = 600.0 s` (10 minutes).
   - Events break at `NaN` poor-quality gaps so missing signal is never bridged into an event.
+- **Event Safeguards (Split-Dip Merging & Artifact Filtering):**
+  - **Split-event merging:** Same-type excursions separated by $\le$ `EVENT_MERGE_GAP_SEC = 5.0 s` (`10.0 s` documented sensitivity option) are merged into one event **only if** there is no poor-quality `NaN` gap between them **and** FHR does not cross to the opposite side of `local_baseline` by more than `EVENT_MERGE_CROSS_TOLERANCE_BPM = 0.0 bpm` (`2.0–3.0 bpm` documented as a sensitivity option).
+  - **Overlap guarantee:** After merging, no acceleration may overlap a deceleration; if any overlap still occurs, keep the event with the larger `amplitude_bpm` and log it.
+  - **Interpolation filter:** Candidate events with `interpolated_fraction >= EVENT_MAX_INTERPOLATED_FRACTION (0.50)` are rejected as straight-line interpolation artifacts.
+  - **Poor-quality gap trapping vs. one-sided adjacency:** Candidate events bounded on **both** sides within `EVENT_POOR_GAP_BUFFER_SEC = 2.0 s` by poor-quality gaps are excluded; events touching a poor-quality gap on **only one** side are kept and flagged with `touches_poor_quality_gap = True`.
 
 ---
 
 ## 4. Decelerations — Detection Only (`n_decelerations`, `decel_per_hour` + Events Table)
 
-> **Phase 3B Scope:** Detection only (`start_sec`, `end_sec`, `nadir_or_peak_sec`, `amplitude_bpm`, `duration_sec`). No early/late/variable classification yet (Phase 3C).
+> **Phase 3B Scope:** Detection only (`start_sec`, `end_sec`, `nadir_or_peak_sec`, `amplitude_bpm`, `duration_sec`, `interpolated_fraction`, `touches_poor_quality_gap`). No early/late/variable classification yet (Phase 3C).
 
 - **Units:** `n_decelerations` (`count`), `decel_per_hour` (`events/hour`, computed as `n_decelerations / (valid_minutes / 60.0)`).
 - **Configurable Depth Threshold:**

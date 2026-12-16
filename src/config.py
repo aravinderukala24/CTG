@@ -57,9 +57,16 @@ ANALYSIS_WINDOW_MINUTES: float | None = 60.0
 # Baseline estimation (adapted from Mantel et al., 1990 & FIGO 2015).
 # Iterative trimming excludes samples deviating by more than +-15 bpm from
 # the running baseline anchor so accelerations/decelerations do not skew it.
+# Two-pass local baseline masks preliminary events +/- 10 s margin and falls
+# back to the last valid / global baseline when a 10-min window is < 10% valid.
 BASELINE_TRIM_BAND_BPM = 15.0
 BASELINE_TRIM_ITERATIONS = 3
 BASELINE_SMOOTH_WINDOW_MIN = 10.0
+BASELINE_SMOOTH_WINDOW_SENSITIVITY_MIN = 15.0  # sensitivity option only
+BASELINE_EVENT_MASK_MARGIN_SEC = 10.0
+BASELINE_WINDOW_MIN_VALID_FRAC = 0.10
+BASELINE_MAX_MASKED_FRACTION = 0.50
+BASELINE_MAX_PASS_SHIFT_BPM = 15.0
 
 # Partially invalid window rule: a window is included in STV, LTV, or
 # window-based variability only if at least 80% of its samples are valid
@@ -92,3 +99,18 @@ DECEL_MIN_DEPTH_BPM = 15.0
 DECEL_SENSITIVITY_DEPTH_BPM = 10.0
 DECEL_MIN_DURATION_SEC = 15.0
 DECEL_MAX_DURATION_SEC = 600.0
+
+# Event post-processing & artifact safeguards (Phase 3B review):
+# - Merge same-type excursions separated by <= 5.0 s (10.0 s sensitivity option),
+#   never merging across a poor-quality gap or across the opposite side of
+#   local_baseline beyond EVENT_MERGE_CROSS_TOLERANCE_BPM (default 0.0;
+#   2.0 to 3.0 bpm documented as a sensitivity option).
+# - Reject candidate events with >= 50% linearly interpolated samples.
+# - Exclude events trapped between poor-quality gaps on BOTH sides (within 2.0 s);
+#   keep one-sided gap-adjacent events and flag them in events.csv.
+EVENT_MERGE_GAP_SEC = 5.0
+EVENT_MERGE_GAP_SENSITIVITY_SEC = 10.0
+EVENT_MERGE_CROSS_TOLERANCE_BPM = 0.0
+EVENT_MERGE_CROSS_TOLERANCE_SENSITIVITY_BPM = (2.0, 3.0)
+EVENT_MAX_INTERPOLATED_FRACTION = 0.50
+EVENT_POOR_GAP_BUFFER_SEC = 2.0
