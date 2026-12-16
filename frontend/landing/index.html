@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CTG Through AI — Educational Research Prototype</title>
+  <meta name="description" content="Transparent Cardiotocography (CTG) exploration using Explainable AI (SHAP), rule-based deceleration classification, and variability decomposition. Educational research prototype only." />
+
+  <!-- Clean medical-tech typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Sticky Top Navigation Bar -->
+  <header class="site-header" id="top">
+    <div class="container header-inner">
+      <a href="#hero" class="brand" aria-label="CTG Through AI Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 28 28" width="26" height="26" fill="none">
+            <rect x="1.5" y="1.5" width="25" height="25" rx="7" stroke="currentColor" stroke-width="1.8" />
+            <path d="M5 15H9L11.5 9L14.5 20L17.5 12L19.5 15H23" stroke="#2DD4BF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </span>
+        <span class="brand-text">CTG Through AI</span>
+      </a>
+
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#what-is-ctg">What is CTG</a>
+        <a href="#the-problem">The Problem</a>
+        <a href="#solutions">Solutions</a>
+        <a href="#how-it-works">Pipeline</a>
+        <a href="#limitations">Disclaimer</a>
+      </nav>
+
+      <div class="header-actions">
+        <span class="proto-pill" title="Educational Research Prototype">Research Prototype</span>
+        <a href="#cta" class="btn btn-sm btn-primary js-signin-trigger">Sign in</a>
+      </div>
+
+      <button class="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===================================================================
+         SECTION 1: HERO
+         Title, tagline, animated ECG/FHR heartbeat line, "Scroll to explore"
+    ==================================================================== -->
+    <section class="section hero" id="hero">
+      <div class="hero-bg-grid" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <div class="hero-badge">
+          <span class="pulse-dot" aria-hidden="true"></span>
+          Educational Research Prototype &bull; Non-Clinical Use Only
+        </div>
+
+        <h1 class="hero-title">
+          Making Fetal Monitoring AI <span class="text-accent">Transparent</span>
+        </h1>
+
+        <p class="hero-tagline">
+          An interactive educational prototype that unpacks Cardiotocography (CTG) through
+          explainable SHAP attributions, rule-based deceleration timing, and decomposed
+          heart-rate variability.
+        </p>
+
+        <!-- Animated Heartbeat (ECG-style) Waveform -->
+        <div class="heartbeat-stage" aria-label="Animated fetal heart rate waveform illustration">
+          <div class="heartbeat-meta">
+            <span class="mono-tag">FHR TRACE PREVIEW</span>
+            <span class="mono-value">142 <small>bpm</small></span>
+          </div>
+          <svg class="heartbeat-svg" viewBox="0 0 960 150" preserveAspectRatio="none" role="img" aria-label="Animated heartbeat line">
+            <defs>
+              <linearGradient id="ecgGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.1" />
+                <stop offset="50%" stop-color="#2DD4BF" stop-opacity="1" />
+                <stop offset="100%" stop-color="#99F6E4" stop-opacity="1" />
+              </linearGradient>
+            </defs>
+            <!-- Faint baseline guide -->
+            <line x1="0" y1="90" x2="960" y2="90" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6" stroke-width="1" />
+            <!-- Subtle static background trace -->
+            <path class="heartbeat-track" d="M0,90 L90,90 L110,90 L122,78 L134,90 L155,90 L166,102 L180,22 L195,126 L208,90 L235,90 L252,72 L270,90 L350,90 L368,90 L380,79 L392,90 L414,90 L424,104 L438,24 L454,124 L468,90 L495,90 L512,72 L530,90 L615,90 L632,90 L644,78 L656,90 L678,90 L688,103 L702,20 L718,128 L732,90 L760,90 L778,72 L796,90 L880,90 L900,90 L912,80 L924,90 L960,90" fill="none" stroke="rgba(45,212,191,0.16)" stroke-width="2" />
+            <!-- Active animated trace -->
+            <path id="hero-ecg-path" d="M0,90 L90,90 L110,90 L122,78 L134,90 L155,90 L166,102 L180,22 L195,126 L208,90 L235,90 L252,72 L270,90 L350,90 L368,90 L380,79 L392,90 L414,90 L424,104 L438,24 L454,124 L468,90 L495,90 L512,72 L530,90 L615,90 L632,90 L644,78 L656,90 L678,90 L688,103 L702,20 L718,128 L732,90 L760,90 L778,72 L796,90 L880,90 L900,90 L912,80 L924,90 L960,90" fill="none" stroke="url(#ecgGlow)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- Moving pulse marker at tip -->
+            <circle id="hero-ecg-dot" cx="0" cy="90" r="5" fill="#99F6E4" />
+          </svg>
+        </div>
+
+        <div class="hero-cta-row">
+          <a href="#what-is-ctg" class="btn btn-primary">Explore how it works</a>
+          <a href="#cta" class="btn btn-outline js-signin-trigger">Sign in / Get started</a>
+        </div>
+
+        <a href="#what-is-ctg" class="scroll-cue" aria-label="Scroll to explore">
+          <span>Scroll to explore</span>
+          <span class="scroll-arrow" aria-hidden="true">&#8595;</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 2: WHAT IS CTG?
+         FHR and contraction graphs that draw themselves on scroll
+    ==================================================================== -->
+    <section class="section section-light" id="what-is-ctg">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">01 &bull; The Signal</span>
+          <h2>What is Cardiotocography (CTG)?</h2>
+          <p class="section-lead">
+            CTG simultaneously records two time-series signals: <strong>Fetal Heart Rate (FHR)</strong>
+            in beats per minute and <strong>Uterine Contractions (TOCO)</strong>. Clinicians examine how
+            the heart rate responds before, during, and after each contraction.
+          </p>
+        </div>
+
+        <div class="ctg-graphs-card">
+          <div class="ctg-chart-block">
+            <div class="chart-header">
+              <div>
+                <span class="chart-label fhr-label">Channel 1 &bull; Fetal Heart Rate (FHR)</span>
+                <h3>Baseline, Variability &amp; Deceleration Response</h3>
+              </div>
+              <span class="mono-badge">Normal Baseline: 110&ndash;160 bpm</span>
+            </div>
+            <svg class="ctg-svg" viewBox="0 0 800 180" role="img" aria-label="Fetal Heart Rate graph drawing on scroll">
+              <!-- Horizontal reference band (110-160 bpm equivalent) -->
+              <rect x="50" y="38" width="730" height="72" fill="rgba(15, 118, 110, 0.08)" rx="4" />
+              <line x1="50" y1="38" x2="780" y2="38" stroke="#94A3B8" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="50" y1="74" x2="780" y2="74" stroke="#CBD5E1" stroke-dasharray="2 4" stroke-width="1" />
+              <line x1="50" y1="110" x2="780" y2="110" stroke="#94A3B8" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="50" y1="146" x2="780" y2="146" stroke="#E2E8F0" stroke-width="1" />
+
+              <!-- Y-axis labels -->
+              <text x="12" y="42" class="axis-text">160</text>
+              <text x="12" y="78" class="axis-text">135</text>
+              <text x="12" y="114" class="axis-text">110</text>
+              <text x="12" y="150" class="axis-text">85</text>
+
+              <!-- FHR trace drawn on scroll -->
+              <path id="fhr-draw-path"
+                d="M50,74 L80,71 L105,77 L130,68 L155,75 L180,62 L205,54 L230,66 L255,74 L285,78 L315,72 L345,76 L375,85 L400,115 L425,134 L450,126 L475,96 L500,76 L530,72 L560,79 L590,69 L620,75 L650,86 L675,118 L700,130 L725,108 L750,78 L780,74"
+                fill="none" stroke="#0F766E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+              <!-- Highlight annotation on deceleration -->
+              <g class="chart-annotation">
+                <circle cx="425" cy="134" r="5" fill="#F59E0B" />
+                <text x="438" y="142" class="annot-text">Deceleration dip</text>
+              </g>
+            </svg>
+          </div>
+
+          <div class="ctg-divider"></div>
+
+          <div class="ctg-chart-block">
+            <div class="chart-header">
+              <div>
+                <span class="chart-label toco-label">Channel 2 &bull; Uterine Activity (TOCO)</span>
+                <h3>Contraction Peaks &amp; Timing Alignment</h3>
+              </div>
+              <span class="mono-badge">Relative Pressure (0&ndash;100 units)</span>
+            </div>
+            <svg class="ctg-svg" viewBox="0 0 800 150" role="img" aria-label="Uterine contractions graph drawing on scroll">
+              <line x1="50" y1="30" x2="780" y2="30" stroke="#E2E8F0" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="50" y1="75" x2="780" y2="75" stroke="#E2E8F0" stroke-dasharray="4 4" stroke-width="1" />
+              <line x1="50" y1="120" x2="780" y2="120" stroke="#CBD5E1" stroke-width="1" />
+
+              <text x="12" y="34" class="axis-text">100</text>
+              <text x="18" y="79" class="axis-text">50</text>
+              <text x="24" y="124" class="axis-text">0</text>
+
+              <!-- Uterine contraction trace drawn on scroll -->
+              <path id="toco-draw-path"
+                d="M50,120 L130,118 L160,110 L185,78 L205,52 L225,74 L250,114 L280,120 L345,119 L375,92 L398,40 L422,78 L450,116 L480,120 L595,119 L625,84 L650,42 L675,82 L705,116 L735,120 L780,120"
+                fill="none" stroke="#0891B2" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+
+              <g class="chart-annotation">
+                <circle cx="398" cy="40" r="5" fill="#0891B2" />
+                <text x="410" y="38" class="annot-text">Contraction peak</text>
+              </g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 3: THE PROBLEM
+         Subjective interpretation & Black-box AI ("?" output)
+    ==================================================================== -->
+    <section class="section section-dark" id="the-problem">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">02 &bull; The Challenge</span>
+          <h2>Why Traditional &amp; Black-Box Approaches Fall Short</h2>
+          <p class="section-lead">
+            Visual CTG review varies significantly between observers, while standard machine
+            learning models often hide how they arrive at a score.
+          </p>
+        </div>
+
+        <div class="problem-grid">
+          <div class="problem-text-cards">
+            <article class="info-card dark-card problem-card">
+              <h3>Subjective Interpretation</h3>
+              <p>
+                Two reviewers looking at the exact same CTG strip can disagree on baseline
+                stability, variability classification, and whether a deceleration lags behind
+                a contraction.
+              </p>
+            </article>
+            <article class="info-card dark-card problem-card">
+              <h3>Opaque Black-Box Models</h3>
+              <p>
+                Deep or ensemble models frequently output a single probability or label without
+                exposing which signal characteristics drove the prediction, making academic
+                audit and trust difficult.
+              </p>
+            </article>
+          </div>
+
+          <!-- Black-Box Diagram: Trace goes into a box that outputs "?" -->
+          <div class="blackbox-diagram" aria-label="Black box AI diagram showing a CTG trace entering an opaque box and outputting a question mark">
+            <div class="bb-node bb-input">
+              <span class="bb-label">Raw CTG Trace</span>
+              <svg viewBox="0 0 140 54" width="140" height="54" aria-hidden="true">
+                <path d="M4,30 L20,28 L30,32 L42,24 L54,30 L68,44 L82,26 L98,28 L114,22 L136,28" fill="none" stroke="#2DD4BF" stroke-width="2.5" stroke-linecap="round" />
+              </svg>
+            </div>
+
+            <div class="bb-arrow" aria-hidden="true">
+              <span class="arrow-line"></span>
+              <span class="arrow-head">&#9654;</span>
+            </div>
+
+            <div class="bb-core" id="black-box-core">
+              <span class="bb-lock" aria-hidden="true">&#9635;</span>
+              <strong>BLACK-BOX AI</strong>
+              <small>Hidden weights &amp; rules</small>
+            </div>
+
+            <div class="bb-arrow" aria-hidden="true">
+              <span class="arrow-line"></span>
+              <span class="arrow-head">&#9654;</span>
+            </div>
+
+            <div class="bb-node bb-output" id="black-box-output">
+              <span class="bb-qmark">?</span>
+              <span class="bb-label">Unexplained Output</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 4: THREE SOLUTION CARDS
+         Explainable AI, Deceleration classification, Variability breakdown
+    ==================================================================== -->
+    <section class="section section-light" id="solutions">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">03 &bull; Our Approach</span>
+          <h2>Three Transparent Building Blocks</h2>
+          <p class="section-lead">
+            Instead of a single opaque score, this prototype separates signal understanding
+            into three interpretable components.
+          </p>
+        </div>
+
+        <div class="solutions-grid">
+          <article class="solution-card">
+            <div class="solution-icon" aria-hidden="true">A</div>
+            <span class="solution-tag">Component A</span>
+            <h3>Explainable AI (SHAP)</h3>
+            <p>
+              Computes SHAP feature attributions globally and per recording, showing which
+              extracted physiological features pushed a model prediction higher or lower.
+            </p>
+            <ul class="solution-points">
+              <li>Global summary feature rankings</li>
+              <li>Per-recording contribution breakdown</li>
+              <li>Clearly distinguishes model behavior from causation</li>
+            </ul>
+          </article>
+
+          <article class="solution-card">
+            <div class="solution-icon" aria-hidden="true">B</div>
+            <span class="solution-tag">Component B</span>
+            <h3>Deceleration Classification</h3>
+            <p>
+              Detects FHR decelerations and labels each event as <strong>Early</strong>,
+              <strong>Late</strong>, or <strong>Variable</strong> using explicit, configurable
+              timing rules relative to uterine contractions.
+            </p>
+            <ul class="solution-points">
+              <li>Onset-to-peak and nadir lag timing</li>
+              <li>Inspectable rule rationale per event</li>
+              <li>Adjustable thresholds for experimentation</li>
+            </ul>
+          </article>
+
+          <article class="solution-card">
+            <div class="solution-icon" aria-hidden="true">C</div>
+            <span class="solution-tag">Component C</span>
+            <h3>Variability Breakdown</h3>
+            <p>
+              Decomposes fetal heart rate variability into separate short-term, long-term,
+              and window-based measures instead of collapsing them into one number.
+            </p>
+            <ul class="solution-points">
+              <li>Short-term beat-to-beat variability (STV)</li>
+              <li>Long-term oscillation amplitude (LTV)</li>
+              <li>Sliding window-based variability tracking</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 5: HOW IT WORKS
+         Pipeline steps (Data -> Cleaning -> Features -> Model -> Explanation)
+         that light up sequentially on scroll
+    ==================================================================== -->
+    <section class="section section-dark" id="how-it-works">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">04 &bull; Architecture</span>
+          <h2>How the Pipeline Works</h2>
+          <p class="section-lead">
+            Every recording flows through a reproducible, patient-split research pipeline
+            from raw WFDB signal files to human-readable explanations.
+          </p>
+        </div>
+
+        <div class="pipeline-track" id="pipeline-track">
+          <div class="pipeline-step">
+            <div class="step-num">01</div>
+            <h3>Data</h3>
+            <p>Load CTU-UHB / CTGDB WFDB recordings with strict patient-level train/val/test splits.</p>
+          </div>
+          <div class="pipeline-connector" aria-hidden="true"></div>
+
+          <div class="pipeline-step">
+            <div class="step-num">02</div>
+            <h3>Cleaning</h3>
+            <p>Handle signal dropouts, interpolate short gaps, and flag poor-quality segments.</p>
+          </div>
+          <div class="pipeline-connector" aria-hidden="true"></div>
+
+          <div class="pipeline-step">
+            <div class="step-num">03</div>
+            <h3>Features</h3>
+            <p>Extract baseline FHR, STV/LTV/window variability, accelerations, and decelerations.</p>
+          </div>
+          <div class="pipeline-connector" aria-hidden="true"></div>
+
+          <div class="pipeline-step">
+            <div class="step-num">04</div>
+            <h3>Model</h3>
+            <p>Evaluate Logistic Regression, Random Forest, and XGBoost with calibrated metrics.</p>
+          </div>
+          <div class="pipeline-connector" aria-hidden="true"></div>
+
+          <div class="pipeline-step">
+            <div class="step-num">05</div>
+            <h3>Explanation</h3>
+            <p>Present SHAP feature attributions, deceleration timing rules, and clear disclaimers.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 6: APP PREVIEW
+         Mock dashboard sliding in on scroll
+    ==================================================================== -->
+    <section class="section section-light" id="app-preview">
+      <div class="container">
+        <div class="section-header">
+          <span class="section-kicker">05 &bull; Workspace Preview</span>
+          <h2>Inside the Research Dashboard</h2>
+          <p class="section-lead">
+            Designed for interactive exploration: inspect raw FHR and TOCO traces alongside
+            deceleration timing rules, variability metrics, and SHAP explanations.
+          </p>
+        </div>
+
+        <div class="mock-dashboard" id="mock-dashboard">
+          <div class="mock-topbar">
+            <div class="window-dots" aria-hidden="true">
+              <span></span><span></span><span></span>
+            </div>
+            <span class="mock-title">CTG Through AI &mdash; Interactive Research Viewer (Sample Mockup)</span>
+            <span class="mock-disclaimer-tag">Educational Prototype Only</span>
+          </div>
+
+          <div class="mock-body">
+            <div class="mock-main-panel">
+              <div class="mock-panel-head">
+                <strong>Signal Viewer &mdash; Sample Recording #1004</strong>
+                <span class="quality-badge">Signal Quality: 94.2% Good</span>
+              </div>
+              <div class="mock-plot-placeholder">
+                <svg viewBox="0 0 540 120" width="100%" height="120" aria-hidden="true">
+                  <rect x="0" y="25" width="540" height="45" fill="rgba(45,212,191,0.08)" />
+                  <rect x="210" y="8" width="70" height="104" fill="rgba(245,158,11,0.14)" rx="4" />
+                  <path d="M0,48 L40,46 L80,50 L120,42 L160,48 L200,52 L230,84 L260,88 L285,54 L330,46 L380,49 L430,41 L480,48 L540,45" fill="none" stroke="#0F766E" stroke-width="2.5" />
+                  <path d="M0,108 L180,108 L210,80 L235,68 L265,98 L295,108 L540,108" fill="none" stroke="#0891B2" stroke-width="2" />
+                </svg>
+                <div class="mock-plot-caption">
+                  <span>Baseline: 138 bpm</span>
+                  <span>Highlighted: Late Deceleration (+22s lag)</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="mock-side-grid">
+              <div class="mock-mini-card">
+                <h4>Variability Breakdown</h4>
+                <div class="mini-bar-row">
+                  <span>STV</span>
+                  <div class="mini-bar"><div style="width: 68%"></div></div>
+                  <span>6.4 ms</span>
+                </div>
+                <div class="mini-bar-row">
+                  <span>LTV</span>
+                  <div class="mini-bar"><div style="width: 74%"></div></div>
+                  <span>14.2 bpm</span>
+                </div>
+                <div class="mini-bar-row">
+                  <span>Window</span>
+                  <div class="mini-bar"><div style="width: 58%"></div></div>
+                  <span>11.8 bpm</span>
+                </div>
+              </div>
+
+              <div class="mock-mini-card">
+                <h4>Top SHAP Attribution</h4>
+                <div class="shap-preview-item positive">
+                  <span>Late decel count</span>
+                  <span>+0.42</span>
+                </div>
+                <div class="shap-preview-item negative">
+                  <span>STV stability</span>
+                  <span>-0.28</span>
+                </div>
+                <div class="shap-preview-item positive">
+                  <span>Baseline drift</span>
+                  <span>+0.15</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 7: LIMITATIONS AND DISCLAIMER
+         "Educational prototype, not for real medical use."
+    ==================================================================== -->
+    <section class="section section-warning" id="limitations">
+      <div class="container">
+        <div class="disclaimer-box">
+          <div class="disclaimer-icon" aria-hidden="true">!</div>
+          <div class="disclaimer-content">
+            <span class="section-kicker dark-kicker">06 &bull; Important Notice</span>
+            <h2>Educational prototype, not for real medical use.</h2>
+            <p>
+              <strong>CTG Through AI</strong> is built strictly for academic research,
+              interpretability demonstrations, and educational exploration. It is not a medical
+              device and has not undergone clinical validation or regulatory clearance.
+            </p>
+            <ul class="disclaimer-list">
+              <li><strong>No diagnosis or treatment advice:</strong> Outputs must never guide patient care or clinical decisions.</li>
+              <li><strong>Model behavior, not medical causation:</strong> SHAP values reflect what the statistical model learned from training features, not biological cause and effect.</li>
+              <li><strong>Signal &amp; label limitations:</strong> Automated deceleration rules and ML metrics depend heavily on signal quality and dataset documentation.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         SECTION 8: CALL TO ACTION
+         "Sign in / Get started"
+    ==================================================================== -->
+    <section class="section section-dark cta-section" id="cta">
+      <div class="container cta-inner">
+        <span class="section-kicker">07 &bull; Get Started</span>
+        <h2>Ready to Explore Transparent CTG Analysis?</h2>
+        <p>
+          Sign in with a demo account or continue as a guest to inspect sample traces,
+          deceleration classifications, and explainable ML outputs.
+        </p>
+        <div class="cta-buttons">
+          <button type="button" class="btn btn-primary btn-lg js-signin-trigger">Sign in / Get started</button>
+          <a href="#top" class="btn btn-outline btn-lg">Back to top</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p><strong>CTG Through AI</strong> &mdash; Educational Research Prototype.</p>
+      <p class="footer-note">Not for clinical diagnosis, prognosis, or treatment decisions.</p>
+    </div>
+  </footer>
+
+  <!-- Lightweight Modal for Phase 1 Sign-in Preview -->
+  <div class="modal-backdrop" id="phase-modal" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <button type="button" class="modal-close" id="modal-close-btn" aria-label="Close modal">&times;</button>
+      <span class="section-kicker">Phase 1 Preview</span>
+      <h3 id="modal-title">Sign-in Coming in Phase 2</h3>
+      <p>
+        Phase 1 covers the animated landing page only. Next, Phase 2 will add the demo
+        login page (with password hashing) and guest access redirecting into the research app.
+      </p>
+      <button type="button" class="btn btn-primary" id="modal-ok-btn">Got it</button>
+    </div>
+  </div>
+
+  <!-- GSAP & ScrollTrigger (CDN with graceful fallback in script.js) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

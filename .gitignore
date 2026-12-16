@@ -1,0 +1,42 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Patient / clinical data (never commit raw, processed, or real test data)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+data/real_test/*
+!data/real_test/.gitkeep
+*.dat
+*.hea
+*.atr
+*.edf
+*.csv
+*.parquet
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+.pytest_cache/
+.coverage
+
+# Models and large generated artifacts
+models/*.joblib
+models/*.pkl
+reports/*.pdf
+reports/*.csv
+reports/*.png
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
